@@ -1,0 +1,55 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title{Sprawozdanie: Problem WiTi}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Rozwiązanie i zastosowany algorytm}
+Plik \texttt{main.py} zawiera implementację algorytmu dokładnego programowania dynamicznego (PD) dla problemu jednomaszynowego z minimalizacją sumy ważonych spóźnień ($1||\sum w_i T_i$). Kod źródłowy projektu dostępny jest pod adresem: \url{https://github.com/KazikTSF/KZW2}.
+
+Złożoność obliczeniowa algorytmu wynosi $\mathcal{O}(n \cdot 2^n)$, gdzie $n$ to liczba zadań. Tablica \texttt{dp} przechowuje optymalne koszty dla podzbiorów (konfiguracji) wykonanych zadań, a tablice \texttt{parent} i \texttt{last\_job} pozwalają na odtworzenie szukanej permutacji (harmonogramu).
+
+\section{Szczegóły problemu}
+Kluczową obserwacją w problemie WiTi jest to, że czas zakończenia wszystkich zadań z dowolnego podzbioru (konfiguracji) $\mathcal{I}$ jest stały i niezależny od kolejności ich wykonywania. Wynosi on:
+\begin{equation}
+    C(\mathcal{I}) = \sum_{k \in \mathcal{I}} p_k
+\end{equation}
+gdzie $p_k$ to czas trwania zadania $k$. Każde zadanie opisane jest trzema parametrami: czasem trwania $p_i$, wagą $w_i$ oraz pożądanym terminem zakończenia $d_i$.
+
+Niech $F(\mathcal{I})$ oznacza minimalną sumę ważonych spóźnień dla konfiguracji zadań $\mathcal{I}$. Algorytm wyznacza wartość optymalną poprzez wybór zadania $i \in \mathcal{I}$, które zostanie wykonane jako ostatnie w danej sekwencji, co opisuje relacja rekurencyjna:
+\begin{equation}
+    F(\mathcal{I}) = \min_{i \in \mathcal{I}} \left\{ F(\mathcal{I} \setminus \{i\}) + K_i(C(\mathcal{I})) \right\}
+\end{equation}
+gdzie $K_i(t)$ jest funkcją kary za zakończenie zadania $i$ w chwili $t$:
+\begin{equation}
+    K_i(t) = w_i \cdot T_i(t) = w_i \cdot \max\left(0, t - d_i\right)
+\end{equation}
+Warunek początkowy algorytmu to $F(\emptyset) = 0$ (dla pustego podzbioru zadań, reprezentowanego przez maskę bitową \texttt{0000...0}). Obliczenia prowadzone są w sposób iteracyjny (bottom-up) od najmniejszych konfiguracji do maski odpowiadającej wszystkim zadaniom.
+
+\section{Wyniki eksperymentalne}
+Aplikację przetestowano na zestawach danych dostarczonych z instrukcją. Wyniki obejmują minimalną karę oraz optymalną kolejność (harmonogram):
+
+\begin{itemize}\setlength\itemsep{0em}
+    \item \textbf{data1.txt} (10 zadań) -- witi: \textbf{766}, kolejność: \\\texttt{[6, 9, 2, 5, 10, 7, 4, 8, 3, 1]}
+    \item \textbf{data2.txt} (11 zadań) -- witi: \textbf{799}, kolejność: \\\texttt{[6, 9, 2, 11, 5, 7, 10, 4, 8, 3, 1]}
+    \item \textbf{data3.txt} (12 zadań) -- witi: \textbf{742}, kolejność: \\\texttt{[6, 9, 2, 11, 5, 12, 10, 7, 4, 8, 3, 1]}
+    \item \textbf{data4.txt} (13 zadań) -- witi: \textbf{688}, kolejność: \\\texttt{[6, 9, 5, 2, 11, 12, 13, 10, 7, 4, 8, 3, 1]}
+    \item \textbf{data5.txt} (14 zadań) -- witi: \textbf{497}, kolejność: \\\texttt{[6, 9, 5, 2, 11, 14, 12, 13, 10, 7, 4, 8, 3, 1]}
+    \item \textbf{data6.txt} (15 zadań) -- witi: \textbf{440}, kolejność: \\\texttt{[6, 9, 5, 2, 11, 15, 14, 12, 13, 7, 10, 4, 8, 3, 1]}
+    \item \textbf{data7.txt} (16 zadań) -- witi: \textbf{423}, kolejność: \\\texttt{[6, 9, 5, 16, 2, 11, 15, 14, 12, 13, 10, 7, 8, 4, 3, 1]}
+    \item \textbf{data8.txt} (17 zadań) -- witi: \textbf{417}, kolejność: \\\texttt{[6, 9, 5, 17, 16, 2, 11, 15, 14, 12, 13, 10, 7, 8, 4, 3, 1]}
+    \item \textbf{data9.txt} (18 zadań) -- witi: \textbf{405}, kolejność: \\\texttt{[6, 9, 5, 18, 17, 16, 2, 11, 15, 14, 12, 13, 10, 7, 8, 4, 3, 1]}
+    \item \textbf{data10.txt} (19 zadań) -- witi: \textbf{393}, kolejność: \\\texttt{[6, 9, 5, 19, 18, 17, 16, 2, 11, 15, 14, 12, 13, 10, 7, 8, 4, 3, 1]}
+    \item \textbf{data11.txt} (20 zadań) -- witi: \textbf{897}, kolejność: \\\texttt{[6, 20, 9, 5, 19, 2, 11, 18, 17, 16, 15, 12, 14, 13, 7, 10, 8, 4, 3, 1]}
+\end{itemize}
+
+\end{document}
