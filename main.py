@@ -64,16 +64,43 @@ def solve_witi(jobs):
     return dp[num_states - 1], schedule
 
 
+def read_job_data(filepath):
+    jobs = []
+    try:
+        with open(filepath, 'r') as f:
+            n = int(f.readline().strip())
+            for _ in range(n):
+                line = f.readline().strip()
+                if line:
+                    p, w, d = map(int, line.split())
+                    jobs.append([p, w, d])
+    except FileNotFoundError:
+        print(f"Error: File '{filepath}' not found.")
+        return None
+    except ValueError as e:
+        print(f"Error parsing file '{filepath}': {e}")
+        return None
+    return jobs
+
+
 if __name__ == '__main__':
-    presentation_data = [
-        [2, 3, 4],
-        [4, 3, 3],
-        [1, 4, 5],
-        [3, 2, 2],
-    ]
+    import os
 
-    min_penalty, optimal_schedule = solve_witi(presentation_data)
+    data_dir = os.path.join(os.path.dirname(__file__), 'data')
 
-    print("=== RESULTS ===")
-    print(f"Minimum weighted tardiness F(1111): {min_penalty}")
-    print(f"Optimal job schedule (1-based indices): {optimal_schedule}")
+    for i in range(1, 12):
+        filename = f'data{i}.txt'
+        filepath = os.path.join(data_dir, filename)
+
+        jobs = read_job_data(filepath)
+        if jobs is None:
+            continue
+
+        min_penalty, optimal_schedule = solve_witi(jobs)
+
+        print("=== RESULTS ===")
+        print(f"File: {filename}")
+        print(f"Number of jobs: {len(jobs)}")
+        print(f"Minimum weighted tardiness: {min_penalty}")
+        print(f"Optimal job schedule (1-based indices): {optimal_schedule}")
+        print()
